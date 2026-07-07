@@ -1,0 +1,53 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    networks:
+      - teavie-stream
+
+  cinepro-core:
+    image: ghcr.io/cinepro-org/core:latest
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      NODE_ENV: production
+      TMDB_API_KEY: ${TMDB_API_KEY}
+      TMDB_CACHE_TTL: 86400
+      CACHE_TYPE: ${CACHE_TYPE:-redis}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      PUBLIC_URL: ${PUBLIC_URL}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      STREMIO_ADDON: ${STREMIO_ADDON:-false}
+      MCP_ENABLED: ${MCP_ENABLED:-false}
+    depends_on:
+      - redis
+    networks:
+      - teavie-stream
+    # Not published — only the gateway is public
+
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    ports:
+      - "${GATEWAY_PORT:-4000}:4000"
+    environment:
+      GATEWAY_PORT: 4000
+      GATEWAY_HOST: 0.0.0.0
+      CINEPRO_UPSTREAM: http://cinepro-core:3000
+      TEAVIE_API_KEY: ${TEAVIE_API_KEY}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+    depends_on:
+      - cinepro-core
+    networks:
+      - teavie-stream
+
+volumes:
+  redis-data:
+
+networks:
+  teavie-stream:
+    driver: bridge

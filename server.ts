@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { OMSSServer } from "@omss/framework";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -86,8 +87,8 @@ async function main() {
     path.join(ROOT, "cinepro/dist/providers")
   );
 
-  const fastify = server.getFastifyInstance();
-  fastify.addHook("onRequest", async (request, reply) => {
+  const fastify = server.getInstance();
+  fastify.addHook("onRequest", async (request: FastifyRequest, reply: FastifyReply) => {
     const pathname = request.url.split("?")[0] ?? "";
     if (!requiresApiKey(pathname)) return;
 

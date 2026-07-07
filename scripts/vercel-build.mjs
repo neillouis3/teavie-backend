@@ -22,4 +22,11 @@ run("npm ci", { cwd: CINEPRO_DIR });
 console.log("Building CinePro…");
 run("npm run build", { cwd: CINEPRO_DIR });
 
+// Use one @omss/framework copy so provider class checks pass during discovery.
+const nestedOmss = path.join(CINEPRO_DIR, "node_modules/@omss");
+if (fs.existsSync(nestedOmss)) {
+  console.log("Removing nested @omss to dedupe framework…");
+  fs.rmSync(nestedOmss, { recursive: true, force: true });
+}
+
 console.log("Vercel build complete.");

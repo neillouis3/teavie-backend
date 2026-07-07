@@ -1,0 +1,22 @@
+{
+  "name": "teavie-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/vercel-build.mjs && tsc",
+    "start": "node dist/server.js",
+    "dev": "node scripts/vercel-build.mjs && tsc && node dist/server.js"
+  },
+  "dependencies": {
+    "@omss/framework": "^1.1.19",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.6.2"
+  }
+}
